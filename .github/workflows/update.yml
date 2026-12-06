@@ -38,3 +38,5 @@ jobs:
             git commit -m "Ergebnisse aktualisiert"
             git push
           fi
+      - name: Website (GitHub Pages) synchron halten
+        run: git push --force origin HEAD:gh-pages
