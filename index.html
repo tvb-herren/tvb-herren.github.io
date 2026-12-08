@@ -931,7 +931,6 @@ function vVerein(){
     <a class="link" href="https://www.tv-barntrup.de" target="_blank" rel="noopener">${icon.ext}tv-barntrup.de</a>
   </div></section>
   <section><h2>Sponsoren</h2><div class="panel rows">${SPONSORS.map(s=>`<div class="row"><span class="v" style="text-align:left">${esc(s.n)}<small>${esc(s.a)}</small></span></div>`).join('')}</div></section>
-  <p class="note" id="visits">${visitsTxt()}</p>
   <p class="note">Inoffizielle Übersicht. Liga-Spielplan, Ergebnisse und Tabelle: WVV-Ergebnisdienst (Stand ${STAND}). Kader, Fotos und Trainingszeiten: tv-barntrup.de. MVPs und Pokal: Instagram @tv_barntrupvolleyball.</p>`;
 }
 
@@ -950,17 +949,15 @@ lb.addEventListener('click', e=>{ const b=e.target.closest('[data-lb]'); if(b){ 
 lb.addEventListener('keydown', e=>{ if(e.key==='ArrowRight') lbStep(1); if(e.key==='ArrowLeft') lbStep(-1); });
 let tx=null; lb.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
 lb.addEventListener('touchend', e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>40) lbStep(dx<0?1:-1); tx=null; });
-// Besuchszähler: jeder Seitenaufruf zählt (auch derselbe Besucher mehrfach).
+// Besuchszähler (unsichtbar): jeder Seitenaufruf zählt, auch derselbe Besucher mehrfach.
 // Zusätzlich zählt die Rückkehr zur offenen App nach mehr als 30 Minuten Pause.
-// Dienst: abacus.jasoncameron.dev (kostenlos, ohne Anmeldung, speichert keine Personendaten).
+// Nichts davon wird auf der Seite angezeigt. Stand abrufen (zählt nicht mit):
+// https://abacus.jasoncameron.dev/get/tvb-herren.github.io/aufrufe
 const VISIT_URL = 'https://abacus.jasoncameron.dev/hit/tvb-herren.github.io/aufrufe';
-let VISITS = null, hiddenAt = 0;
-function visitsTxt(){ return VISITS==null ? '' : `👀 ${VISITS.toLocaleString('de-DE')} Seitenaufrufe`; }
+let hiddenAt = 0;
 function countVisit(){
   if(!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
-  fetch(VISIT_URL, {cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
-    if(j && typeof j.value==='number'){ VISITS=j.value; const el=document.getElementById('visits'); if(el) el.textContent=visitsTxt(); }
-  }).catch(()=>{});
+  fetch(VISIT_URL, {cache:'no-store'}).catch(()=>{});
 }
 function current(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'spieltag'; }
 function render(){
