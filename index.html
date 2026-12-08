@@ -957,7 +957,11 @@ const VISIT_URL = 'https://abacus.jasoncameron.dev/hit/tvb-herren.github.io/aufr
 let hiddenAt = 0;
 function countVisit(){
   if(!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
+  try{ if(localStorage.getItem('tvb-nocount')==='1') return; }catch(err){}
   fetch(VISIT_URL, {cache:'no-store'}).catch(()=>{});
+  // Zusätzlich Tageszähler für die Statistik (lokales Datum)
+  const d=new Date(), day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  fetch(`https://abacus.jasoncameron.dev/hit/tvb-herren.github.io/tag-${day}`, {cache:'no-store'}).catch(()=>{});
 }
 function current(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'spieltag'; }
 function render(){

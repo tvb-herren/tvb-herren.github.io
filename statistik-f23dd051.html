@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07152f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TVB Stats">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>TVB Live-Statistik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07152f;--panel:#0d2350;--line:#1d3a78;--ink:#eef3ff;--mut:#8fa6d6;--blue:#2f6bff;--gold:#ffd84d;--live:#ff3b3b}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:radial-gradient(120% 80% at 50% -10%,#123a8f 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 22px) max(5vw,18px) calc(env(safe-area-inset-bottom) + 30px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Barlow Condensed";font-weight:800;font-size:22px}
+.brand img{width:40px;height:40px;border-radius:10px}
+.live{display:inline-flex;align-items:center;gap:8px;font-family:"Barlow Condensed";font-weight:800;font-size:18px;background:rgba(255,59,59,.12);border:1.5px solid rgba(255,59,59,.5);color:#ff8a8a;padding:5px 12px;border-radius:999px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:p 1.6s infinite}
+.live.off{color:var(--mut);border-color:var(--line);background:transparent}.live.off i{background:var(--mut);animation:none}
+@keyframes p{70%{box-shadow:0 0 0 12px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+.board{margin-top:26px;background:linear-gradient(180deg,#0f2b63,#0a1d45);border:2px solid var(--line);border-radius:28px;padding:30px 24px 26px;text-align:center;position:relative;overflow:hidden}
+.board::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.025) 46px 48px);pointer-events:none}
+.lbl{font-family:"Barlow Condensed";font-weight:600;font-size:18px;color:var(--mut);letter-spacing:.06em}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(96px,30vw,190px);line-height:.95;color:#fff;text-shadow:0 0 40px rgba(47,107,255,.55);font-variant-numeric:tabular-nums;margin-top:6px;transition:color .3s}
+.big.bump{color:var(--gold);text-shadow:0 0 50px rgba(255,216,77,.6)}
+.plus{position:absolute;left:50%;top:44%;font-family:"Barlow Condensed";font-weight:800;font-size:54px;color:var(--gold);opacity:0;pointer-events:none}
+.plus.go{animation:up 1.4s ease-out}
+@keyframes up{0%{opacity:0;transform:translate(60px,10px)}15%{opacity:1}100%{opacity:0;transform:translate(80px,-90px)}}
+.since{color:var(--mut);font-size:15px;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.t{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:16px 14px}
+.t b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.t span{font-size:14px;color:var(--mut)}
+.t.hl b{color:var(--gold)}
+h2{font-family:"Barlow Condensed";font-weight:800;font-size:26px;margin:30px 0 4px}
+.note{color:var(--mut);font-size:14px}
+.chart{margin-top:14px;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:18px 14px 12px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:180px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bar em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink)}
+.bar div{width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#5b8cff,var(--blue));min-height:3px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bar.today div{background:linear-gradient(180deg,#ffe27a,var(--gold))}
+.bar.zero div{background:var(--line)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin-top:8px;text-align:center;font-size:12px;color:var(--mut)}
+.feed{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:8px}
+.feed li{display:flex;justify-content:space-between;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px}
+.feed li span{color:var(--mut)}
+.feed .empty{color:var(--mut);justify-content:center}
+.opt{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px}
+.opt p{font-size:15px}.opt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.sw{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-pressed=true]{background:var(--blue)}.sw[aria-pressed=true]::after{left:28px}
+.sw:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.foot{margin-top:22px;text-align:center;color:var(--mut);font-size:13px}
+@media(max-width:480px){.days span:nth-child(odd){visibility:hidden}.bar em{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="apple-touch-icon.png" alt="">TVB Statistik</div>
+    <div class="live off" id="live"><i></i><span id="liveTxt">Verbinde …</span></div>
+  </div>
+
+  <div class="board">
+    <div class="lbl">Aufrufe gesamt</div>
+    <div class="big" id="total">–</div>
+    <div class="plus" id="plus">+1</div>
+    <div class="since" id="since">Aktualisiert sich alle 5 Sekunden</div>
+  </div>
+
+  <div class="tiles">
+    <div class="t hl"><b id="today">–</b><span>heute</span></div>
+    <div class="t"><b id="session">0</b><span>seit Seite offen</span></div>
+    <div class="t"><b id="best">–</b><span>bester Tag</span></div>
+  </div>
+
+  <h2>Letzte 14 Tage</h2>
+  <p class="note">Tageswerte werden ab dem 08.12.2026 erfasst.</p>
+  <div class="chart">
+    <div class="bars" id="bars"></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <h2>Live-Ticker</h2>
+  <p class="note">Neue Aufrufe, während diese Seite offen ist.</p>
+  <ul class="feed" id="feed"><li class="empty">Noch nichts Neues – einfach offen lassen.</li></ul>
+
+  <div class="opt">
+    <div><p>Dieses Gerät nicht mitzählen</p><small>Gilt nur für diesen Browser. Am iPhone zählt die Home-Bildschirm-App getrennt.</small></div>
+    <button class="sw" id="sw" aria-pressed="false" aria-label="Dieses Gerät nicht mitzählen"></button>
+  </div>
+  <p class="foot">Zählt jeden Seitenaufruf, keine einzelnen Personen. Diese Seite selbst zählt nicht mit.</p>
+</div>
+
+<script>
+{
+const API='https://abacus.jasoncameron.dev/get/tvb-herren.github.io/';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmt=n=>n.toLocaleString('de-DE');
+let last=null, shown=0, session=0, days=[];
+
+async function get(k){
+  try{const r=await fetch(API+k,{cache:'no-store'}); const j=await r.json(); return typeof j.value==='number'?j.value:0;}
+  catch(e){return null}
+}
+function animateTo(n){
+  const from=shown, t0=performance.now(), dur=Math.min(1200,300+Math.abs(n-from)*40);
+  const step=t=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); shown=Math.round(from+(n-from)*e); $('total').textContent=fmt(shown); if(p<1) requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function setLive(ok){
+  $('live').classList.toggle('off',!ok);
+  $('liveTxt').textContent=ok?'LIVE':'Offline';
+}
+function bump(diff){
+  const b=$('total'), p=$('plus');
+  p.textContent='+'+diff; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
+  b.classList.add('bump'); setTimeout(()=>b.classList.remove('bump'),1200);
+  session+=diff; $('session').textContent=fmt(session);
+  const feed=$('feed'); if(feed.querySelector('.empty')) feed.innerHTML='';
+  const li=document.createElement('li');
+  const now=new Date();
+  const a=document.createElement('b'); a.textContent=diff===1?'Neuer Aufruf':`${diff} neue Aufrufe`;
+  const s=document.createElement('span'); s.textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} Uhr`;
+  li.append(a,s); feed.prepend(li);
+  while(feed.children.length>8) feed.lastChild.remove();
+}
+async function tick(){
+  const v=await get('aufrufe');
+  if(v===null){setLive(false);return}
+  setLive(true);
+  if(last!==null && v>last){ bump(v-last); loadDays(); }
+  if(v!==last){ animateTo(v); last=v; }
+  const n=new Date(); $('since').textContent=`Zuletzt geprüft ${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())} Uhr`;
+}
+async function loadDays(){
+  const list=[]; const today=new Date();
+  for(let i=13;i>=0;i--){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i); list.push(d)}
+  const vals=await Promise.all(list.map(d=>get('tag-'+key(d))));
+  days=list.map((d,i)=>({d,v:vals[i]||0}));
+  const max=Math.max(1,...days.map(x=>x.v));
+  $('bars').innerHTML=days.map((x,i)=>`<div class="bar${i===13?' today':''}${x.v===0?' zero':''}"><em>${x.v||''}</em><div style="height:${Math.max(2,x.v/max*100)}%"></div></div>`).join('');
+  const wd=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  $('days').innerHTML=days.map((x,i)=>`<span>${i===13?'Heute':wd[x.d.getDay()]+' '+x.d.getDate()+'.'}</span>`).join('');
+  $('today').textContent=fmt(days[13].v);
+  $('best').textContent=fmt(Math.max(...days.map(x=>x.v)));
+}
+// Gerät ausschließen
+const sw=$('sw');
+try{ if(localStorage.getItem('tvb-nocount')==='1') sw.setAttribute('aria-pressed','true'); }catch(e){}
+sw.addEventListener('click',()=>{
+  const on=sw.getAttribute('aria-pressed')!=='true';
+  sw.setAttribute('aria-pressed',String(on));
+  try{ on?localStorage.setItem('tvb-nocount','1'):localStorage.removeItem('tvb-nocount'); }catch(e){}
+});
+tick(); loadDays();
+setInterval(tick,5000);
+setInterval(loadDays,60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tick(); loadDays(); } });
+}
+</script>
+</body></html>
