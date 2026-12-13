@@ -995,4 +995,46 @@ document.addEventListener('visibilitychange', ()=>{
 })();
 </script>
 
+<style>
+.push-ask{position:fixed;left:12px;right:12px;bottom:calc(var(--tabbar) + 12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 14px 12px;font-family:var(--body);max-width:520px;margin:0 auto}
+.push-ask b{display:block;font-family:var(--display);font-size:20px;letter-spacing:.2px;margin-bottom:2px}
+.push-ask p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.35}
+.push-ask .row{display:flex;gap:8px}
+.push-ask button{flex:1;border:0;border-radius:10px;padding:11px 12px;font:600 15px var(--body);cursor:pointer}
+.push-ask .yes{background:var(--blue);color:var(--on-blue)}
+.push-ask .no{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+</style>
+<div class="push-ask" id="push-ask" hidden>
+  <b>🔔 Spieltag-Erinnerungen</b>
+  <p>Am Abend vor jedem TVB-Spiel eine kurze Erinnerung und nach dem Spiel das Ergebnis aufs Handy?</p>
+  <div class="row"><button class="no" type="button" data-push="no">Später</button><button class="yes" type="button" data-push="yes">Ja, erlauben</button></div>
+</div>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+// Push-Mitteilungen (OneSignal). Fragt jeden Besucher einmal per Hinweis-Karte;
+// die echte Abfrage des Browsers kommt erst nach Tippen auf „Ja“ (Pflicht bei iPhone).
+const ONESIGNAL_APP_ID = '';
+(function(){
+  const box = document.getElementById('push-ask');
+  const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+  if(!ONESIGNAL_APP_ID || !supported || !/^https:$/.test(location.protocol)) return;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal){
+    await OneSignal.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } });
+  });
+  let later = 0; try{ later = +localStorage.getItem('tvb-push-later') || 0; }catch(e){}
+  if(Notification.permission !== 'default' || Date.now() < later) return;
+  setTimeout(()=>{ box.hidden = false; }, 1500);
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('[data-push]'); if(!b) return;
+    box.hidden = true;
+    if(b.dataset.push === 'no'){ try{ localStorage.setItem('tvb-push-later', Date.now() + 3*864e5); }catch(e){} return; }
+    // direkt im Tipp aufrufen, sonst blockt iOS die Abfrage
+    try{
+      if(window.OneSignal && OneSignal.Notifications) OneSignal.Notifications.requestPermission();
+      else Notification.requestPermission();
+    }catch(e){}
+  });
+})();
+</script>
 </body></html>
