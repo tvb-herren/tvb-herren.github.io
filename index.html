@@ -1013,14 +1013,14 @@ document.addEventListener('visibilitychange', ()=>{
 <script>
 // Push-Mitteilungen (OneSignal). Fragt jeden Besucher einmal per Hinweis-Karte;
 // die echte Abfrage des Browsers kommt erst nach Tippen auf „Ja“ (Pflicht bei iPhone).
-const ONESIGNAL_APP_ID = '';
+const ONESIGNAL_APP_ID = '2bc113a2-164c-40b3-8520-4efa993b34b8';
 (function(){
   const box = document.getElementById('push-ask');
   const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
   if(!ONESIGNAL_APP_ID || !supported || !/^https:$/.test(location.protocol)) return;
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal){
-    await OneSignal.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } });
+    await OneSignal.init({ appId: ONESIGNAL_APP_ID, safari_web_id: 'web.onesignal.auto.39adc2cb-6008-498a-9928-7e19718d3b6a', serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } });
   });
   let later = 0; try{ later = +localStorage.getItem('tvb-push-later') || 0; }catch(e){}
   if(Notification.permission !== 'default' || Date.now() < later) return;

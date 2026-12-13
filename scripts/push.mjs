@@ -11,7 +11,8 @@ const TEAM = 'TV Barntrup';
 const URL_APP = 'https://tvb-herren.github.io/';
 const PAGE = new URL('../index.html', import.meta.url);
 const STATE = new URL('./push-state.json', import.meta.url);
-const { ONESIGNAL_APP_ID: APP, ONESIGNAL_API_KEY: KEY, DRY_RUN } = process.env;
+const { ONESIGNAL_API_KEY: KEY, DRY_RUN } = process.env;
+const APP = process.env.ONESIGNAL_APP_ID || '2bc113a2-164c-40b3-8520-4efa993b34b8'; // App-ID ist öffentlich
 
 if (!DRY_RUN && (!APP || !KEY)) { console.log('OneSignal-Secrets fehlen – keine Mitteilungen.'); process.exit(0); }
 
