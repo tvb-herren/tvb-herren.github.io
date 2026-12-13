@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '7 8-23 * * *'
   workflow_dispatch:          # manuell über "Run workflow"
+  push:
+    paths: ['scripts/push-test.txt']   # Testnachricht auslösen
 
 permissions:
   contents: write
@@ -38,6 +40,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           git add scripts/push-state.json 2>/dev/null || true
+          git add -A scripts/push-test.txt 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Keine Änderungen."
           else

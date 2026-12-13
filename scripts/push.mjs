@@ -32,6 +32,10 @@ const tomorrow = (() => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate
 
 const opp = g => g.home === TEAM ? g.away : g.home;
 const out = [];
+// Testnachricht: Datei scripts/push-test.txt anlegen → einmalige Test-Mitteilung, Datei wird danach gelöscht
+import { unlink } from 'node:fs/promises';
+const TEST = new URL('./push-test.txt', import.meta.url);
+try { await readFile(TEST); out.push({ key: 'test-' + Date.now(), title: '🏐 TVB-App Test', body: 'Wenn du das liest, funktionieren die Spieltag-Erinnerungen!' }); await unlink(TEST); } catch {}
 
 for (const g of matches) {
   const id = g.no ?? `${g.home}-${g.away}`;
