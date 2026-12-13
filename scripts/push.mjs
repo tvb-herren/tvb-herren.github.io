@@ -60,7 +60,7 @@ for (const n of out) {
   const r = await fetch('https://api.onesignal.com/notifications?c=push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Key ${KEY}` },
-    body: JSON.stringify({ app_id: APP, included_segments: ['Total Subscriptions'],
+    body: JSON.stringify({ app_id: APP, included_segments: ['Total Users'],
       headings: { en: n.title, de: n.title }, contents: { en: n.body, de: n.body }, url: URL_APP })
   });
   const txt = await r.text();
