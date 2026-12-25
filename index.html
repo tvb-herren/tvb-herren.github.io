@@ -206,6 +206,7 @@ a.tk .dot{width:9px;height:9px;border-radius:50%;background:#e5372b;box-shadow:0
 .filter{display:flex;gap:6px;flex-wrap:wrap}
 .filter button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
 .filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan-filter{position:sticky;top:calc(var(--toph,64px) + env(safe-area-inset-top,0px));z-index:6;background:var(--bg);margin:-8px -16px;padding:8px 16px}
 
 /* Spielseite */
 .match.go{position:relative}
@@ -614,7 +615,7 @@ function vSpieltag(){
 function vSpielplan(){
   const list = ALL.filter(m => planFilter==='all' ? !m.cup : planFilter==='ref' ? isUs(m.ref) : ours(m));
   let html = `<div><h1 class="vt">Spielplan</h1><p class="vt-sub">${esc(LEAGUE.league)} und Pokal</p></div>
-    <div class="filter" role="group" aria-label="Filter">
+    <div class="filter plan-filter" role="group" aria-label="Filter">
       <button id="f-ours" data-f="ours" aria-pressed="${planFilter==='ours'}">Unsere Spiele</button>
       <button id="f-ref" data-f="ref" aria-pressed="${planFilter==='ref'}">Schiri-Dienste</button>
       <button id="f-all" data-f="all" aria-pressed="${planFilter==='all'}">Ganze Liga</button>
@@ -625,8 +626,23 @@ function vSpielplan(){
   return html + `</div>`;
 }
 
+// „Unsere Spiele“ geht beim letzten Spiel auf, das nächste steht direkt darunter. Andere Filter und Saisonstart: ganz oben.
+function planScroll(){
+  let y = 0;
+  if(planFilter==='ours'){
+    const i = ALL.filter(ours).map(m => !!m.sets || D(m.date) < new Date()).lastIndexOf(true);
+    if(i>0){
+      const view = app.querySelector('.view'), card = view.querySelectorAll('.mlist .match')[i];
+      // Abstand innerhalb der Ansicht messen, damit die Einblend-Animation nicht mitzählt
+      y = view.offsetTop + card.getBoundingClientRect().top - view.getBoundingClientRect().top
+        - document.querySelector('.top').getBoundingClientRect().bottom - view.querySelector('.plan-filter').offsetHeight - 4;
+    }
+  }
+  window.scrollTo(0, Math.max(0, y));
+}
+
 /* ---------- Spielseite: #spiel-JJJJ-MM-TT, für alle gespielten Spiele von uns ---------- */
-let back = {v:'spielplan', y:0}; // von wo die Spielseite geöffnet wurde
+let back = {v:'spielplan', y:null}; // von wo die Spielseite geöffnet wurde
 const spielOf = () => { const h=location.hash.match(/^#spiel-(\d{4}-\d{2}-\d{2})$/); return h && ALL.find(m=>ours(m) && m.sets && m.date.slice(0,10)===h[1]); };
 const hlDay = m => HIGHLIGHTS.filter(h=>h.t===m.date.slice(0,10));
 function reportText(m){
@@ -1098,7 +1114,7 @@ app.addEventListener('click', e=>{
   if(hk){ if(hk.dataset.hlkind) hlKind=hk.dataset.hlkind; else hlNr=+hk.dataset.hlnr;
     const sel=hk.dataset.hlkind?`[data-hlkind="${hlKind}"]`:`[data-hlnr="${hlNr}"]`, y=window.scrollY; render(); window.scrollTo(0,y); app.querySelector(sel).focus({preventScroll:true}); return; }
   const pc = e.target.closest('[data-player]'); if(pc){ openProfile(pc.dataset.player); return; }
-  const f = e.target.closest('[data-f]'); if(f){ planFilter=f.dataset.f; render(); return; }
+  const f = e.target.closest('[data-f]'); if(f){ planFilter=f.dataset.f; render(); planScroll(); app.querySelector(`[data-f="${planFilter}"]`).focus({preventScroll:true}); return; }
   const c = e.target.closest('[data-copy]');
   if(c){ const txt=c.dataset.copy; const done=()=>{c.textContent='Kopiert'; setTimeout(()=>c.textContent='Kopieren',1500)};
     try{ navigator.clipboard.writeText(txt).then(done,()=>{c.textContent=txt}); }catch(err){ c.textContent=txt; } }
@@ -1107,8 +1123,11 @@ const setTopH=()=>{ const h=document.querySelector('.top'); if(h) document.docum
 setTopH(); window.addEventListener('resize', setTopH);
 let shown = current();
 window.addEventListener('hashchange', ()=>{ const from=shown; shown=current(); if(dlg.open) dlg.close(); render();
-  window.scrollTo(0, from==='spiel' && shown===back.v ? back.y : 0); }); // zurück an die alte Stelle im Spielplan
+  if(from==='spiel' && shown===back.v && back.y!==null) window.scrollTo(0, back.y); // zurück an die alte Stelle im Spielplan
+  else if(shown==='spielplan') planScroll();
+  else window.scrollTo(0, 0); });
 render();
+if(shown==='spielplan') planScroll();
 countVisit();
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){ hiddenAt=Date.now(); }
