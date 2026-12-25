@@ -9,3 +9,14 @@ Inoffizielle Übersicht der Herren 1 des TV Barntrup (Bezirksklasse 30 Männer).
 Der SAMS-Schlüssel liegt als Repository-Secret `SAMS_API_KEY` (Settings → Secrets and variables → Actions) und steht nirgends im Code.
 
 Neue Saison: Liga-ID in `scripts/update.mjs` und Ticker-Link in `index.html` anpassen.
+
+## Highlight-Videos hinzufügen
+
+Clip fürs Handy umwandeln (H.264, höchstens 720p; HDR-Aufnahmen vorher in normale Farben umrechnen, sonst wirken sie blass) und ein Vorschaubild erzeugen:
+
+```
+ffmpeg -i clip.mov -vf "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)',format=yuv420p" -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart img/highlights/v01.mp4
+ffmpeg -ss 1 -i img/highlights/v01.mp4 -frames:v 1 -q:v 4 img/highlights/v01.jpg
+```
+
+Danach in `index.html` bei `HIGHLIGHTS` unter `videos` eintragen: `{f:'v01', a:'Beschreibung', d:'0:14'}` (`d` = Länge, `wide:true` für Querformat).
