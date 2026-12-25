@@ -19,4 +19,8 @@ ffmpeg -i clip.mov -vf "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(7
 ffmpeg -ss 1 -i img/highlights/v01.mp4 -frames:v 1 -q:v 4 img/highlights/v01.jpg
 ```
 
-Danach in `index.html` bei `HIGHLIGHTS` unter `videos` eintragen: `{f:'v01', a:'Beschreibung', d:'0:14'}` (`d` = Länge, `wide:true` für Querformat).
+Danach in `index.html` bei `HIGHLIGHTS` eintragen: `{f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}`
+
+- `t` = Datum. Das Neueste steht auf der Seite automatisch oben, Fotos und Videos gemischt.
+- `nr` = Trikotnummern unserer Spieler im Bild, für den Spieler-Filter. Welche Nummern der Filter anbietet, steht in `HL_NRS`.
+- `d` = Länge des Videos, `wide:true` für Querformat.

@@ -259,6 +259,8 @@ dialog.lb::backdrop{background:#000}
 .lb-x{top:12px;right:12px}.lb-p{left:10px;top:50%;transform:translateY(-50%)}.lb-n{right:10px;top:50%;transform:translateY(-50%)}
 .lb-cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;opacity:.8}
 .lb-in [hidden]{display:none}
+.hl-filter{display:grid;gap:8px;margin-bottom:12px}
+.hl-empty{margin:0;padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 .hl-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;pointer-events:none}
 .hl-dur{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;pointer-events:none}
 @media (hover:none){.lb-p,.lb-n{display:none}}
@@ -432,27 +434,27 @@ const TICKERS = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app = document.getElementById('app');
 const VIEWS = ['spieltag','spielplan','tabelle','kader','highlights','verein'];
-/* Highlights: alles liegt in img/highlights. Neues einfach oben ergänzen, Videos stehen im Raster vor den Fotos.
-   Fotos:  NN.jpg groß, NN-k.jpg Vorschau    → {f:'09', a:'Beschreibung'}
-   Videos: vNN.mp4 Clip, vNN.jpg Vorschaubild → {f:'v01', a:'Beschreibung', d:'0:14'}
-   wide:true zeigt ein Querformat über die ganze Breite. */
+/* Highlights: alles liegt in img/highlights. Reihenfolge auf der Seite: neuestes Datum (t) zuerst, Fotos und Videos gemischt.
+   Fotos:  NN.jpg groß, NN-k.jpg Vorschau     → {f:'09', t:'2026-12-31', nr:[4], a:'Beschreibung'}
+   Videos: vNN.mp4 Clip, vNN.jpg Vorschaubild → {f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}
+   nr = Trikotnummern unserer Spieler im Bild, d = Länge (nur Videos), wide:true zeigt ein Querformat über die ganze Breite. */
+const HL_TITLE = 'Saison 2026/27';
+const HL_NRS = [4, 10]; // Nummern im Spieler-Filter. Weitere ergänzen, sobald es genug von ihnen gibt.
 const HIGHLIGHTS = [
-  {title:'Saison 2026/27', photos:[
-    {f:'06', a:'Zuspiel vor vollen Rängen', wide:true},
-    {f:'08', a:'Angriff, Nr. 4'},
-    {f:'03', a:'Sprungaufschlag, Nr. 1'},
-    {f:'04', a:'Angriff, Nr. 6'},
-    {f:'05', a:'Doppelblock, Nr. 4 und Nr. 8'},
-    {f:'01', a:'Aufschlag, Nr. 9'},
-    {f:'02', a:'Zuspiel am Netz, Nr. 1'},
-    {f:'07', a:'Annahme'}
-  ], videos:[
-    {f:'v04', a:'Angriff über den Block, Nr. 10', d:'0:05'},
-    {f:'v01', a:'Angriff gegen Kachtenhausen, Nr. 4', d:'0:05'},
-    {f:'v02', a:'Angriff gegen den Doppelblock, Nr. 4', d:'0:04'},
-    {f:'v03', a:'Zuspiel aus dem Lauf', d:'0:04'}
-  ] }
-];
+  {f:'v04', t:'2026-12-19', nr:[10], a:'Außenangriff, Nr. 10', d:'0:05'},
+  {f:'v01', t:'2026-12-19', nr:[4], a:'Hinterfeldangriff, Nr. 4', d:'0:05'},
+  {f:'v02', t:'2026-12-19', nr:[4], a:'Außenangriff, Nr. 4', d:'0:04'},
+  {f:'v03', t:'2026-12-19', nr:[4], a:'Hinten in die Ecke gelegt, Nr. 4', d:'0:04'},
+  {f:'06', t:'2026-12-01', nr:[], a:'Zuspiel vor vollen Rängen', wide:true},
+  {f:'08', t:'2026-12-01', nr:[4], a:'Angriff, Nr. 4'},
+  {f:'03', t:'2026-12-01', nr:[1], a:'Sprungaufschlag, Nr. 1'},
+  {f:'04', t:'2026-12-01', nr:[6], a:'Angriff, Nr. 6'},
+  {f:'05', t:'2026-12-01', nr:[4,8], a:'Doppelblock, Nr. 4 und Nr. 8'},
+  {f:'01', t:'2026-12-01', nr:[9], a:'Aufschlag, Nr. 9'},
+  {f:'02', t:'2026-12-01', nr:[1], a:'Zuspiel am Netz, Nr. 1'},
+  {f:'07', t:'2026-12-01', nr:[], a:'Annahme'}
+].map(p=>({...p, video:p.f.startsWith('v')})).sort((a,b)=>b.t.localeCompare(a.t));
+let hlKind = 'all', hlNr = 0; // all | foto | video, 0 = alle Spieler
 let planFilter = 'ours';
 
 const D = s => new Date(s);
@@ -946,25 +948,31 @@ function vVerein(){
 }
 
 const RENDER = {spieltag:vSpieltag, spielplan:vSpielplan, tabelle:vTabelle, kader:vKader, highlights:vHighlights, verein:vVerein};
-const hlItems = h => [...h.videos.map(v=>({...v, video:true})), ...h.photos];
+const hlItems = () => HIGHLIGHTS.filter(p => (hlKind==='all' || p.video===(hlKind==='video')) && (!hlNr || p.nr.includes(hlNr)));
 const hlThumb = p => `img/highlights/${p.f}${p.video||p.wide?'':'-k'}.jpg`;
 function vHighlights(){
-  const hasVideo = HIGHLIGHTS.some(h=>h.videos.length);
-  return HIGHLIGHTS.map((h,gi)=>`<section><h2>${esc(h.title)}</h2><div class="hl-grid">${hlItems(h).map((p,i)=>
-    `<button class="${p.wide?'wide':''}" data-hl="${gi}:${i}" aria-label="${p.video?'Video: ':''}${esc(p.a)} – ${p.video?'abspielen':'groß anzeigen'}"><img src="${hlThumb(p)}" alt="${esc(p.a)}" loading="lazy" decoding="async">${p.video?`<span class="hl-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>${p.d?`<span class="hl-dur" aria-hidden="true">${esc(p.d)}</span>`:''}`:''}</button>`).join('')}</div></section>`).join('')
-  + `<p class="note">${hasVideo?'Fotos und Videos: TV Barntrup Volleyball. Tippe ein Foto oder Video an, um es groß zu sehen und durchzuwischen.':'Fotos: TV Barntrup Volleyball. Highlight-Videos folgen. Tippe ein Foto an, um es groß zu sehen und durchzuwischen.'}</p>`;
+  const items = hlItems(), kind = {all:'Fotos und Videos', foto:'Fotos', video:'Videos'}[hlKind];
+  return `<section><h2>${esc(HL_TITLE)}</h2>
+    <div class="hl-filter">
+      <div class="filter" role="group" aria-label="Fotos oder Videos">${[['all','Alle'],['foto','Fotos'],['video','Videos']].map(([k,t])=>`<button data-hlkind="${k}" aria-pressed="${hlKind===k}">${t}</button>`).join('')}</div>
+      <div class="filter" role="group" aria-label="Spieler">${[0,...HL_NRS].map(n=>`<button data-hlnr="${n}" aria-pressed="${hlNr===n}">${n?`Nr. ${n}`:'Alle Spieler'}</button>`).join('')}</div>
+    </div>
+    ${items.length?`<div class="hl-grid">${items.map((p,i)=>
+    `<button class="${p.wide?'wide':''}" data-hl="${i}" aria-label="${p.video?'Video: ':''}${esc(p.a)} – ${p.video?'abspielen':'groß anzeigen'}"><img src="${hlThumb(p)}" alt="${esc(p.a)}" loading="lazy" decoding="async">${p.video?`<span class="hl-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>${p.d?`<span class="hl-dur" aria-hidden="true">${esc(p.d)}</span>`:''}`:''}</button>`).join('')}</div>`
+    :`<p class="hl-empty">Noch keine ${kind}${hlNr?` von Nr. ${hlNr}`:''}.</p>`}</section>
+  <p class="note">Fotos und Videos: TV Barntrup Volleyball. Tippe ein Foto oder Video an, um es groß zu sehen und durchzuwischen.</p>`;
 }
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lb-img'), lbVid=document.getElementById('lb-vid'), lbCap=document.getElementById('lb-cap');
-let lbG=0, lbI=0;
+let lbI=0;
 function lbStop(){ lbVid.pause(); if(lbVid.hasAttribute('src')){ lbVid.removeAttribute('src'); lbVid.load(); } }
 function lbShow(){
-  const ps=hlItems(HIGHLIGHTS[lbG]), p=ps[lbI], src=`img/highlights/${p.f}`;
+  const ps=hlItems(), p=ps[lbI], src=`img/highlights/${p.f}`;
   lbStop(); lbImg.hidden=!!p.video; lbVid.hidden=!p.video;
   if(p.video){ lbVid.poster=`${src}.jpg`; lbVid.src=`${src}.mp4`; lbVid.setAttribute('aria-label',p.a); lbVid.play().catch(()=>{}); }
   else { lbImg.src=`${src}.jpg`; lbImg.alt=p.a; }
   lbCap.textContent=`${p.a} · ${lbI+1}/${ps.length}`;
 }
-function lbStep(d){ const n=hlItems(HIGHLIGHTS[lbG]).length; lbI=(lbI+d+n)%n; lbShow(); }
+function lbStep(d){ const n=hlItems().length; lbI=(lbI+d+n)%n; lbShow(); }
 lb.addEventListener('close', lbStop);
 lb.addEventListener('click', e=>{ const b=e.target.closest('[data-lb]'); if(b){ b.dataset.lb==='x'?lb.close():lbStep(+b.dataset.lb); } else if(e.target===lb||e.target.classList.contains('lb-in')) lb.close(); });
 lb.addEventListener('keydown', e=>{ if(e.target===lbVid) return; if(e.key==='ArrowRight') lbStep(1); if(e.key==='ArrowLeft') lbStep(-1); });
@@ -999,7 +1007,10 @@ app.addEventListener('click', e=>{
   const sb = e.target.closest('[data-sim]'); if(sb){ const k=sb.dataset.sim, r=sb.dataset.r; if(simPick[k]===r) delete simPick[k]; else simPick[k]=r; simRedraw(); return; }
   const sc = e.target.closest('[data-simscope]'); if(sc){ simScope=sc.dataset.simscope; simRedraw(); return; }
   if(e.target.closest('[data-simreset]')){ simPick={}; simRedraw(); return; }
-  const hl = e.target.closest('[data-hl]'); if(hl){ [lbG,lbI]=hl.dataset.hl.split(':').map(Number); lbShow(); lb.showModal(); return; }
+  const hl = e.target.closest('[data-hl]'); if(hl){ lbI=+hl.dataset.hl; lbShow(); lb.showModal(); return; }
+  const hk = e.target.closest('[data-hlkind],[data-hlnr]');
+  if(hk){ if(hk.dataset.hlkind) hlKind=hk.dataset.hlkind; else hlNr=+hk.dataset.hlnr;
+    const sel=hk.dataset.hlkind?`[data-hlkind="${hlKind}"]`:`[data-hlnr="${hlNr}"]`, y=window.scrollY; render(); window.scrollTo(0,y); app.querySelector(sel).focus({preventScroll:true}); return; }
   const pc = e.target.closest('[data-player]'); if(pc){ openProfile(pc.dataset.player); return; }
   const f = e.target.closest('[data-f]'); if(f){ planFilter=f.dataset.f; render(); return; }
   const c = e.target.closest('[data-copy]');
