@@ -437,11 +437,13 @@ const VIEWS = ['spieltag','spielplan','tabelle','kader','highlights','verein'];
 /* Highlights: alles liegt in img/highlights. Reihenfolge auf der Seite: neuestes Datum (t) zuerst, Fotos und Videos gemischt.
    Fotos:  NN.jpg groß, NN-k.jpg Vorschau     → {f:'09', t:'2026-12-31', nr:[4], a:'Beschreibung'}
    Videos: vNN.mp4 Clip, vNN.jpg Vorschaubild → {f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}
-   nr = Trikotnummern unserer Spieler im Bild, d = Länge (nur Videos), wide:true zeigt ein Querformat über die ganze Breite. */
+   nr = Trikotnummern unserer Spieler im Bild. Damit erscheint es auch im Spielerprofil. Nr. 3 und Nr. 10 gibt es doppelt:
+   dort zusätzlich who:['Vorname Nachname'] angeben, sonst steht es in keinem der beiden Profile.
+   d = Länge (nur Videos), wide:true zeigt ein Querformat über die ganze Breite. */
 const HL_TITLE = 'Saison 2026/27';
 const HL_NRS = [4, 10]; // Nummern im Spieler-Filter. Weitere ergänzen, sobald es genug von ihnen gibt.
 const HIGHLIGHTS = [
-  {f:'v04', t:'2026-12-19', nr:[10], a:'Außenangriff, Nr. 10', d:'0:05'},
+  {f:'v04', t:'2026-12-19', nr:[10], who:['Dorian Petkau'], a:'Außenangriff, Nr. 10', d:'0:05'},
   {f:'v01', t:'2026-12-19', nr:[4], a:'Hinterfeldangriff, Nr. 4', d:'0:05'},
   {f:'v02', t:'2026-12-19', nr:[4], a:'Außenangriff, Nr. 4', d:'0:04'},
   {f:'v03', t:'2026-12-19', nr:[4], a:'Hinten in die Ecke gelegt, Nr. 4', d:'0:04'},
@@ -871,9 +873,11 @@ function openProfile(name){
   const p = player(name); if(!p) return;
   const [fn,...rest] = p.n.split(' ');
   const mv = MVPS.filter(x=>x.n===p.n);
+  const hls = hlOf(p);
   const role = [p.pos, p.captain?'Kapitän':'', p.newbie?'Neuzugang':''].filter(Boolean).join(' · ');
   const tot = TOT.map((pair,i)=>{ const pick=p.tot[i];
     return `<div class="tot">${pair.map(o=>`<span class="${pick===null?'both':pick===o?'on':'off'}">${o}</span>`).join('<i>oder</i>')}</div>`; }).join('');
+  dlg.dataset.player = p.n;
   dlg.innerHTML = `<div class="pf">
     <div class="pf-hero"><img src="${p.action}" alt="${esc(p.n)} im Spiel">
       <button type="button" class="pf-close" data-close aria-label="Profil schließen">×</button>
@@ -891,6 +895,7 @@ function openProfile(name){
         <div class="row"><span class="k">Volleyball-Redflag</span><span class="v">${esc(p.red)}</span></div>
         <div class="row"><span class="k">Womit man ihn besticht</span><span class="v">${esc(p.bribe)}</span></div>
       </div></section>
+      ${hls.length?`<section><h3>Highlights</h3>${hlGrid(hls)}</section>`:''}
       <section><h3>Lieber …</h3>${tot}</section>
       ${mv.length?`<section><h3>MVP-Spiele</h3><div class="panel mvps">${mv.map(x=>{const m=ALL.find(m=>ours(m)&&m.date.slice(0,10)===x.day); const r=m&&result(m); const opp=m?(isUs(m.home)?m.away:m.home):'';
         return `<a class="mvp" href="${x.post}" target="_blank" rel="noopener" style="grid-template-columns:1fr auto"><span><b>${r?`${r.me}:${r.op} gegen ${esc(opp)}`:''}</b><small>${fmtLong(D(x.day))}</small></span><span class="trophy">${icon.trophy}MVP</span></a>`;}).join('')}</div></section>`:''}
@@ -899,7 +904,8 @@ function openProfile(name){
   if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
   dlg.scrollTop = 0;
 }
-dlg.addEventListener('click', e=>{ if(e.target===dlg || e.target.closest('[data-close]')) dlg.close(); });
+dlg.addEventListener('click', e=>{ const hl=e.target.closest('[data-hl]'); if(hl){ lbOpen(hlOf(player(dlg.dataset.player)), +hl.dataset.hl); return; }
+  if(e.target===dlg || e.target.closest('[data-close]')) dlg.close(); });
 
 function vKader(){
   const card = p=>{
@@ -950,6 +956,10 @@ function vVerein(){
 const RENDER = {spieltag:vSpieltag, spielplan:vSpielplan, tabelle:vTabelle, kader:vKader, highlights:vHighlights, verein:vVerein};
 const hlItems = () => HIGHLIGHTS.filter(p => (hlKind==='all' || p.video===(hlKind==='video')) && (!hlNr || p.nr.includes(hlNr)));
 const hlThumb = p => `img/highlights/${p.f}${p.video||p.wide?'':'-k'}.jpg`;
+const hlGrid = items => `<div class="hl-grid">${items.map((p,i)=>
+  `<button type="button" class="${p.wide?'wide':''}" data-hl="${i}" aria-label="${p.video?'Video: ':''}${esc(p.a)} – ${p.video?'abspielen':'groß anzeigen'}"><img src="${hlThumb(p)}" alt="${esc(p.a)}" loading="lazy" decoding="async">${p.video?`<span class="hl-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>${p.d?`<span class="hl-dur" aria-hidden="true">${esc(p.d)}</span>`:''}`:''}</button>`).join('')}</div>`;
+// Fotos und Clips eines Spielers: über die Trikotnummer, bei doppelt vergebenen Nummern nur über who
+const hlOf = p => HIGHLIGHTS.filter(h => h.who ? h.who.includes(p.n) : h.nr.includes(p.nr) && ROSTER.filter(x=>x.nr===p.nr).length===1);
 function vHighlights(){
   const items = hlItems(), kind = {all:'Fotos und Videos', foto:'Fotos', video:'Videos'}[hlKind];
   return `<section><h2>${esc(HL_TITLE)}</h2>
@@ -957,22 +967,22 @@ function vHighlights(){
       <div class="filter" role="group" aria-label="Fotos oder Videos">${[['all','Alle'],['foto','Fotos'],['video','Videos']].map(([k,t])=>`<button data-hlkind="${k}" aria-pressed="${hlKind===k}">${t}</button>`).join('')}</div>
       <div class="filter" role="group" aria-label="Spieler">${[0,...HL_NRS].map(n=>`<button data-hlnr="${n}" aria-pressed="${hlNr===n}">${n?`Nr. ${n}`:'Alle Spieler'}</button>`).join('')}</div>
     </div>
-    ${items.length?`<div class="hl-grid">${items.map((p,i)=>
-    `<button class="${p.wide?'wide':''}" data-hl="${i}" aria-label="${p.video?'Video: ':''}${esc(p.a)} – ${p.video?'abspielen':'groß anzeigen'}"><img src="${hlThumb(p)}" alt="${esc(p.a)}" loading="lazy" decoding="async">${p.video?`<span class="hl-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>${p.d?`<span class="hl-dur" aria-hidden="true">${esc(p.d)}</span>`:''}`:''}</button>`).join('')}</div>`
+    ${items.length?hlGrid(items)
     :`<p class="hl-empty">Noch keine ${kind}${hlNr?` von Nr. ${hlNr}`:''}.</p>`}</section>
   <p class="note">Fotos und Videos: TV Barntrup Volleyball. Tippe ein Foto oder Video an, um es groß zu sehen und durchzuwischen.</p>`;
 }
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lb-img'), lbVid=document.getElementById('lb-vid'), lbCap=document.getElementById('lb-cap');
-let lbI=0;
+let lbI=0, lbList=[];
+function lbOpen(list,i){ lbList=list; lbI=i; lbShow(); lb.showModal(); }
 function lbStop(){ lbVid.pause(); if(lbVid.hasAttribute('src')){ lbVid.removeAttribute('src'); lbVid.load(); } }
 function lbShow(){
-  const ps=hlItems(), p=ps[lbI], src=`img/highlights/${p.f}`;
+  const ps=lbList, p=ps[lbI], src=`img/highlights/${p.f}`;
   lbStop(); lbImg.hidden=!!p.video; lbVid.hidden=!p.video;
   if(p.video){ lbVid.poster=`${src}.jpg`; lbVid.src=`${src}.mp4`; lbVid.setAttribute('aria-label',p.a); lbVid.play().catch(()=>{}); }
   else { lbImg.src=`${src}.jpg`; lbImg.alt=p.a; }
   lbCap.textContent=`${p.a} · ${lbI+1}/${ps.length}`;
 }
-function lbStep(d){ const n=hlItems().length; lbI=(lbI+d+n)%n; lbShow(); }
+function lbStep(d){ const n=lbList.length; lbI=(lbI+d+n)%n; lbShow(); }
 lb.addEventListener('close', lbStop);
 lb.addEventListener('click', e=>{ const b=e.target.closest('[data-lb]'); if(b){ b.dataset.lb==='x'?lb.close():lbStep(+b.dataset.lb); } else if(e.target===lb||e.target.classList.contains('lb-in')) lb.close(); });
 lb.addEventListener('keydown', e=>{ if(e.target===lbVid) return; if(e.key==='ArrowRight') lbStep(1); if(e.key==='ArrowLeft') lbStep(-1); });
@@ -1007,7 +1017,7 @@ app.addEventListener('click', e=>{
   const sb = e.target.closest('[data-sim]'); if(sb){ const k=sb.dataset.sim, r=sb.dataset.r; if(simPick[k]===r) delete simPick[k]; else simPick[k]=r; simRedraw(); return; }
   const sc = e.target.closest('[data-simscope]'); if(sc){ simScope=sc.dataset.simscope; simRedraw(); return; }
   if(e.target.closest('[data-simreset]')){ simPick={}; simRedraw(); return; }
-  const hl = e.target.closest('[data-hl]'); if(hl){ lbI=+hl.dataset.hl; lbShow(); lb.showModal(); return; }
+  const hl = e.target.closest('[data-hl]'); if(hl){ lbOpen(hlItems(), +hl.dataset.hl); return; }
   const hk = e.target.closest('[data-hlkind],[data-hlnr]');
   if(hk){ if(hk.dataset.hlkind) hlKind=hk.dataset.hlkind; else hlNr=+hk.dataset.hlnr;
     const sel=hk.dataset.hlkind?`[data-hlkind="${hlKind}"]`:`[data-hlnr="${hlNr}"]`, y=window.scrollY; render(); window.scrollTo(0,y); app.querySelector(sel).focus({preventScroll:true}); return; }
