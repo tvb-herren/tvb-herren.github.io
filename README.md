@@ -12,7 +12,7 @@ Neue Saison: Liga-ID in `scripts/update.mjs` und Ticker-Link in `index.html` anp
 
 ## Highlight-Videos hinzufügen
 
-Clip fürs Handy umwandeln (H.264, höchstens 720p) und ein Vorschaubild erzeugen:
+Clip fürs Handy umwandeln (H.264, höchstens 720p; HDR-Aufnahmen vorher in normale Farben umrechnen, sonst wirken sie blass) und ein Vorschaubild erzeugen:
 
 ```
 ffmpeg -i clip.mov -vf "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)',format=yuv420p" -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart img/highlights/v01.mp4

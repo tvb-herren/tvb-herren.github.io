@@ -243,7 +243,7 @@ button.pcard:active{transform:scale(.98)}
 /* Player profile sheet */
 dialog.sheet{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
 dialog.sheet::backdrop{background:rgba(4,10,22,.62)}
-.hl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hl-grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hl-grid button{all:unset;position:relative;cursor:pointer;display:block;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:var(--line)}
 .hl-grid button.wide{grid-column:1/-1;aspect-ratio:3/2}
 .hl-grid button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -446,7 +446,11 @@ const HIGHLIGHTS = [
     {f:'01', a:'Aufschlag, Nr. 9'},
     {f:'02', a:'Zuspiel am Netz, Nr. 1'},
     {f:'07', a:'Annahme'}
-  ], videos:[] }
+  ], videos:[
+    {f:'v01', a:'Angriff gegen den Doppelblock', d:'0:05'},
+    {f:'v02', a:'Angriff, Abwehr hechtet', d:'0:04'},
+    {f:'v03', a:'Angriff gegen den Block', d:'0:04'}
+  ] }
 ];
 let planFilter = 'ours';
 
