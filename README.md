@@ -32,3 +32,7 @@ Jedes gespielte Spiel von uns hat automatisch eine eigene Seite (`#spiel-JJJJ-MM
 - `MVPS`: `{day:'2026-12-19', n:'Vorname Nachname', post:'https://…'}`. `post` (Instagram-Link) ist freiwillig.
 - `REPORTS`: eigener Kurzbericht, z. B. `{'2026-12-19':'Text …'}`. Ohne Eintrag entsteht der Text aus den Satzergebnissen.
 - Fotos und Videos erscheinen, wenn ihr Datum `t` in `HIGHLIGHTS` der Spieltag ist. Auch später hinzugefügte Fotos bekommen als `t` den Spieltag.
+
+## Google-Suche
+
+Titel, Beschreibung und strukturierte Daten stehen oben in `index.html`, dazu gibt es `robots.txt` und `sitemap.xml`. Ein Bestätigungs-Tag der Google Search Console (`google-site-verification`) gehört ebenfalls in den Kopf von `index.html` und muss dort bleiben.
