@@ -1,5 +1,15 @@
 <!doctype html><html lang="de"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>TVB Volleyball</title>
+<title>TV Barntrup Volleyball Herren – Spielplan, Ergebnisse, Tabelle</title>
+<meta name="description" content="Inoffizielle Fan-App der Volleyball-Herren des TV Barntrup (TVB): nächstes Spiel, Spielplan, Ergebnisse, Tabelle, Kader und Highlights, immer aktuell.">
+<link rel="canonical" href="https://tvb-herren.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TVB Volleyball">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://tvb-herren.github.io/">
+<meta property="og:title" content="TV Barntrup Volleyball Herren">
+<meta property="og:description" content="Spielplan, Ergebnisse, Tabelle, Kader und Highlights der Volleyball-Herren des TV Barntrup.">
+<meta property="og:image" content="https://tvb-herren.github.io/img/icon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tvb-herren.github.io/#website","url":"https://tvb-herren.github.io/","name":"TVB Volleyball","alternateName":["TV Barntrup Volleyball","TVB Volleyball Herren"],"inLanguage":"de","about":{"@id":"https://tvb-herren.github.io/#team"}},{"@type":"SportsTeam","@id":"https://tvb-herren.github.io/#team","name":"TV Barntrup Volleyball Herren","sport":"Volleyball","sameAs":["https://tv-barntrup.de/abteilungen/volleyball-herren/","https://www.instagram.com/tv_barntrupvolleyball/"],"memberOf":{"@type":"SportsOrganization","name":"TV Barntrup von 1865","url":"https://tv-barntrup.de/"}}]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="https://tvb-herren.github.io/apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="https://tvb-herren.github.io/apple-touch-icon-precomposed.png">
@@ -364,7 +374,7 @@ dialog.lb::backdrop{background:#000}
   </div>
 </header>
 
-<main id="app"></main>
+<main id="app"><h1 class="vt">TV Barntrup Volleyball Herren</h1><p class="vt-sub">Spielplan, Ergebnisse, Tabelle, Kader und Highlights der Volleyball-Herren des TV Barntrup.</p></main>
 
 <nav class="tabs" aria-label="Bereiche">
   <div class="tabs-in">
@@ -578,7 +588,7 @@ function vSpieltag(){
   const played = ms.filter(m=>ours(m) && m.sets);
   const last = mine.filter(m=>m.sets).pop();
   const tbl = computeTable(ms); const pos = tbl.findIndex(x=>isUs(x.team))+1; const me = tbl[pos-1];
-  let html = `<div><h1 class="vt">Herren 1</h1><p class="vt-sub">${esc(LEAGUE.league)} · Saison 2026/27</p></div>`;
+  let html = `<div><h1 class="vt">TV Barntrup Herren 1</h1><p class="vt-sub">${esc(LEAGUE.league)} · Saison 2026/27</p></div>`;
   if(next){
     const d = D(next.date), home = isUs(next.home);
     const sameDay = ms.filter(m=> m.date.slice(0,10)===next.date.slice(0,10) && m.hall===next.hall);
