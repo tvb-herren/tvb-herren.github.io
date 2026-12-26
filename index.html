@@ -470,28 +470,29 @@ const VIEWS = ['spieltag','spielplan','tabelle','kader','highlights','verein'];
    Videos: vNN.mp4 Clip, vNN.jpg Vorschaubild → {f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}
    nr = Trikotnummern unserer Spieler im Bild. Damit erscheint es auch im Spielerprofil. Nr. 3 und Nr. 10 gibt es doppelt:
    dort zusätzlich who:['Vorname Nachname'] angeben, sonst steht es in keinem der beiden Profile.
-   game = Spieltag, falls er nicht t ist (für die Spielseite).
+   t = Spieltag, nicht der Tag des Hochladens. Danach richten sich Reihenfolge und Spielseite.
+   game = Spieltag für die Spielseite, nur falls t ausnahmsweise etwas anderes ist.
    who auch angeben, wenn jemand ein fremdes Trikot trägt (Foto 04: Nico Enns mit der 6).
    d = Länge (nur Videos), wide:true zeigt ein Querformat über die ganze Breite. */
 const HL_TITLE = 'Saison 2026/27';
 const HL_NRS = [4, 10]; // Nummern im Spieler-Filter. Weitere ergänzen, sobald es genug von ihnen gibt.
 const HIGHLIGHTS = [
-  {f:'12', t:'2026-12-26', game:'2026-10-03', nr:[5], a:'Annahme, Nr. 5'},
-  {f:'11', t:'2026-12-26', game:'2026-09-21', nr:[9], a:'Angriff, Nr. 9'},
-  {f:'10', t:'2026-12-26', nr:[2], a:'Angriff, Nr. 2'},
-  {f:'09', t:'2026-12-26', game:'2026-11-02', nr:[5], a:'Angriff, Nr. 5', wide:true},
   {f:'v04', t:'2026-12-19', nr:[10], who:['Dorian Petkau'], a:'Außenangriff, Nr. 10', d:'0:05'},
   {f:'v01', t:'2026-12-19', nr:[4], a:'Hinterfeldangriff, Nr. 4', d:'0:05'},
   {f:'v02', t:'2026-12-19', nr:[4], a:'Außenangriff, Nr. 4', d:'0:04'},
   {f:'v03', t:'2026-12-19', nr:[4], a:'Hinten in die Ecke gelegt, Nr. 4', d:'0:04'},
-  {f:'06', t:'2026-12-01', nr:[1], a:'Zuspiel vor vollen Rängen, Nr. 1', wide:true},
-  {f:'08', t:'2026-12-01', nr:[4], a:'Angriff, Nr. 4'},
-  {f:'03', t:'2026-12-01', nr:[1], a:'Sprungaufschlag, Nr. 1'},
-  {f:'04', t:'2026-12-01', nr:[6], who:['Nico Enns'], a:'Angriff, Nr. 6'},
-  {f:'05', t:'2026-12-01', nr:[4,8], a:'Doppelblock, Nr. 4 und Nr. 8'},
-  {f:'01', t:'2026-12-01', nr:[9], a:'Aufschlag, Nr. 9'},
-  {f:'02', t:'2026-12-01', nr:[1], a:'Zuspiel am Netz, Nr. 1'},
-  {f:'07', t:'2026-12-01', nr:[4], a:'Annahme, Nr. 4'}
+  {f:'09', t:'2026-11-02', nr:[5], a:'Angriff, Nr. 5', wide:true},
+  {f:'05', t:'2026-11-02', nr:[4,8], a:'Doppelblock, Nr. 4 und Nr. 8'},
+  {f:'01', t:'2026-11-02', nr:[9], a:'Aufschlag, Nr. 9'},
+  {f:'06', t:'2026-10-03', nr:[1], a:'Zuspiel vor vollen Rängen, Nr. 1', wide:true},
+  {f:'12', t:'2026-10-03', nr:[5], a:'Annahme, Nr. 5'},
+  {f:'03', t:'2026-10-03', nr:[1], a:'Sprungaufschlag, Nr. 1'},
+  {f:'04', t:'2026-10-03', nr:[6], who:['Nico Enns'], a:'Angriff, Nr. 6'},
+  {f:'02', t:'2026-10-03', nr:[1], a:'Zuspiel am Netz, Nr. 1'},
+  {f:'11', t:'2026-09-21', nr:[9], a:'Angriff, Nr. 9'},
+  {f:'08', t:'2026-09-21', nr:[4], a:'Angriff, Nr. 4'},
+  {f:'07', t:'2026-09-21', nr:[4], a:'Annahme, Nr. 4'},
+  {f:'10', t:'2026-09-14', nr:[2], a:'Angriff, Nr. 2'}
 ].map(p=>({...p, video:p.f.startsWith('v')})).sort((a,b)=>b.t.localeCompare(a.t));
 let hlKind = 'all', hlNr = 0; // all | foto | video, 0 = alle Spieler
 let planFilter = 'ours';
