@@ -21,7 +21,7 @@ ffmpeg -ss 1 -i img/highlights/v01.mp4 -frames:v 1 -q:v 4 img/highlights/v01.jpg
 
 Danach in `index.html` bei `HIGHLIGHTS` eintragen: `{f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}`
 
-- `t` = Spieltag, nicht der Tag des Hochladens. Das Neueste steht auf der Seite automatisch oben, Fotos und Videos gemischt.
+- `t` = Spieltag, nicht der Tag des Hochladens. Videos stehen immer oben, das neueste zuerst. Darunter kommen die Fotos in der Reihenfolge der Liste, ein neues Foto also dort einfügen, wo es erscheinen soll.
 - `nr` = Trikotnummern unserer Spieler im Bild, für den Spieler-Filter und die Spielerprofile. Nr. 3 und Nr. 10 sind doppelt vergeben, dort zusätzlich `who:['Vorname Nachname']` angeben. Welche Nummern der Filter anbietet, steht in `HL_NRS`.
 - `d` = Länge des Videos, `wide:true` für Querformat.
 
