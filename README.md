@@ -35,4 +35,4 @@ Jedes gespielte Spiel von uns hat automatisch eine eigene Seite (`#spiel-JJJJ-MM
 
 ## Google-Suche
 
-Titel, Beschreibung und strukturierte Daten stehen oben in `index.html`, dazu gibt es `robots.txt` und `sitemap.xml`. Ein Bestätigungs-Tag der Google Search Console (`google-site-verification`) gehört ebenfalls in den Kopf von `index.html` und muss dort bleiben.
+Titel, Beschreibung und strukturierte Daten stehen oben in `index.html`, dazu gibt es `robots.txt` und `sitemap.xml`. Die Datei `google87d362a8ad0e4c03.html` bestätigt die Webseite in der Google Search Console und muss bleiben.
