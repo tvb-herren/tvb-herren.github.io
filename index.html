@@ -470,12 +470,13 @@ const VIEWS = ['spieltag','spielplan','tabelle','kader','highlights','verein'];
    Videos: vNN.mp4 Clip, vNN.jpg Vorschaubild → {f:'v05', t:'2026-12-31', nr:[4], a:'Beschreibung', d:'0:14'}
    nr = Trikotnummern unserer Spieler im Bild. Damit erscheint es auch im Spielerprofil. Nr. 3 und Nr. 10 gibt es doppelt:
    dort zusätzlich who:['Vorname Nachname'] angeben, sonst steht es in keinem der beiden Profile.
+   game = Spieltag, falls er nicht t ist (für die Spielseite).
    who auch angeben, wenn jemand ein fremdes Trikot trägt (Foto 04: Nico Enns mit der 6).
    d = Länge (nur Videos), wide:true zeigt ein Querformat über die ganze Breite. */
 const HL_TITLE = 'Saison 2026/27';
 const HL_NRS = [4, 10]; // Nummern im Spieler-Filter. Weitere ergänzen, sobald es genug von ihnen gibt.
 const HIGHLIGHTS = [
-  {f:'09', t:'2026-12-26', nr:[5], a:'Angriff, Nr. 5', wide:true},
+  {f:'09', t:'2026-12-26', game:'2026-11-02', nr:[5], a:'Angriff, Nr. 5', wide:true},
   {f:'v04', t:'2026-12-19', nr:[10], who:['Dorian Petkau'], a:'Außenangriff, Nr. 10', d:'0:05'},
   {f:'v01', t:'2026-12-19', nr:[4], a:'Hinterfeldangriff, Nr. 4', d:'0:05'},
   {f:'v02', t:'2026-12-19', nr:[4], a:'Außenangriff, Nr. 4', d:'0:04'},
@@ -645,7 +646,7 @@ function planScroll(){
 /* ---------- Spielseite: #spiel-JJJJ-MM-TT, für alle gespielten Spiele von uns ---------- */
 let back = {v:'spielplan', y:null}; // von wo die Spielseite geöffnet wurde
 const spielOf = () => { const h=location.hash.match(/^#spiel-(\d{4}-\d{2}-\d{2})$/); return h && ALL.find(m=>ours(m) && m.sets && m.date.slice(0,10)===h[1]); };
-const hlDay = m => HIGHLIGHTS.filter(h=>h.t===m.date.slice(0,10));
+const hlDay = m => HIGHLIGHTS.filter(h=>(h.game||h.t)===m.date.slice(0,10));
 function reportText(m){
   const own = REPORTS[m.date.slice(0,10)]; if(own) return own;
   const S = (m.detail||[]).map(x=>isUs(m.home)?x:[x[1],x[0]]); if(S.length<3) return '';

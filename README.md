@@ -31,4 +31,4 @@ Jedes gespielte Spiel von uns hat automatisch eine eigene Seite (`#spiel-JJJJ-MM
 
 - `MVPS`: `{day:'2026-12-19', n:'Vorname Nachname', post:'https://…'}`. `post` (Instagram-Link) ist freiwillig.
 - `REPORTS`: eigener Kurzbericht, z. B. `{'2026-12-19':'Text …'}`. Ohne Eintrag entsteht der Text aus den Satzergebnissen.
-- Fotos und Videos erscheinen, wenn ihr Datum `t` in `HIGHLIGHTS` der Spieltag ist.
+- Fotos und Videos erscheinen, wenn ihr Datum `t` in `HIGHLIGHTS` der Spieltag ist. Kam das Foto erst später dazu, den Spieltag als `game:'JJJJ-MM-TT'` angeben, `t` bestimmt dann nur die Reihenfolge.
